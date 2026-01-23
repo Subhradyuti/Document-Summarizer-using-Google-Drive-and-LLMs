@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header -->
+<header class="py-10 text-center">
+    <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r
+               from-emerald-400 via-cyan-400 to-teal-400
+               bg-clip-text text-transparent">
+        Document Summarizer Pro
+    </h1>
+    <p class="mt-3 text-slate-300">
+        Upload • Summarize with AI • Download CSV
+    </p>
+</header>
+
+<!-- Main Layout -->
+<main class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-8 px-6 pb-12 max-w-7xl mx-auto w-full">
+
+    <!-- LEFT: Upload -->
+    <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
+        <h2 class="text-xl font-semibold mb-4 text-emerald-300">Upload Document</h2>
+
+        <form
+            hx-post="/upload-to-drive"
+            hx-encoding="multipart/form-data"
+            hx-target="#upload-msg"
+            hx-swap="innerHTML"
+            hx-on::after-request="
+              document.getElementById('summarize-btn').classList.remove('opacity-50','pointer-events-none')
+            "
+            class="flex flex-col gap-4">
+
+            <input type="file" name="files" multiple
+                   class="block w-full text-sm text-slate-300
+                          file:bg-emerald-600 file:text-white
+                          file:px-4 file:py-2 file:rounded-lg
+                          file:border-0 cursor-pointer" />
+
+            <button class="py-3 bg-gradient-to-r from-emerald-600 to-cyan-600
+                           hover:from-emerald-700 hover:to-cyan-700
+                           rounded-lg font-medium">
+                Upload to Drive
+            </button>
+        </form>
+
+        <div id="upload-msg" class="mt-4 text-sm"></div>
+    </div>
+
+    <!-- CENTER: Summarize -->
+    <div class="flex flex-col items-center justify-center gap-6">
+        <button id="summarize-btn"
+                hx-get="/summarize"
+                hx-target="#ai-summary"
+                hx-swap="innerHTML"
+                hx-indicator="#summary-loader"
+                class="px-10 py-5 rounded-xl text-lg font-bold
+                       bg-gradient-to-r from-emerald-600 to-cyan-600
+                       hover:from-emerald-700 hover:to-cyan-700
+                       shadow-xl transition
+                       opacity-50 pointer-events-none">
+            Summarize Now
+        </button>
+
+        <div id="summary-loader" class="htmx-indicator text-emerald-400">
+            Processing…
+        </div>
+    </div>
+
+    <!-- RIGHT: AI Summary -->
+    <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6 flex flex-col">
+
+        <!-- Download button ABOVE summary -->
+        <a href="/download"
+           class="mb-4 py-3 text-center rounded-lg font-semibold
+                  bg-gradient-to-r from-green-600 to-emerald-600
+                  hover:from-green-700 hover:to-emerald-700">
+            Download CSV Summary
+        </a>
+
+        <h2 class="text-lg font-semibold mb-3 text-emerald-300">AI Summary</h2>
+
+        <div id="ai-summary"
+             class="flex-1 bg-slate-950/50 rounded-lg p-4
+                    overflow-auto text-sm text-slate-200">
+
+            <p class="text-slate-400 text-center py-12">
+                Upload a document and click <strong>Summarize Now</strong>
+            </p>
+        </div>
+    </div>
+
+</main>
+{% endblock %}
