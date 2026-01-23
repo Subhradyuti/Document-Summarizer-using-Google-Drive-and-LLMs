@@ -11,7 +11,7 @@ This project was built as part of a technical assignment for the **Sr. Gen AI De
 - 🔐 Google OAuth2 authentication
 - 📁 Google Drive folder integration
 - 📄 Supports PDF, DOCX, and TXT files
-- 🧠 AI-powered summarization (5–10 sentences)
+- 🧠 AI-powered summarization (4–5 sentences)
 - 🌐 Web interface using FastAPI
 - 📊 Download summaries as CSV
 - 🎯 Summarizes **only uploaded documents**
