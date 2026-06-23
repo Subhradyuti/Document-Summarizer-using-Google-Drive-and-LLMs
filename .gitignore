@@ -1,7 +1,38 @@
+# Environment variables and secrets
 .env
-token.json
-credentials.json
+*.env
+
+# Google OAuth credentials
+app/credentials/token.json
+app/credentials/credentials.json
+
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.Python
+
+# Output files
 output/
 temp_uploads/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

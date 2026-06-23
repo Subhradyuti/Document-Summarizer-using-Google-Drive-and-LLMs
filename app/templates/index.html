@@ -6,88 +6,327 @@
     <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r
                from-emerald-400 via-cyan-400 to-teal-400
                bg-clip-text text-transparent">
-        Document Summarizer Pro
+        Document Summarizer using Google Drive and LLMs
     </h1>
     <p class="mt-3 text-slate-300">
-        Upload • Summarize with AI • Download CSV
+        Google Drive Integration • AI-Powered Summarization • LLM Processing
     </p>
 </header>
 
 <!-- Main Layout -->
-<main class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-8 px-6 pb-12 max-w-7xl mx-auto w-full">
+<main class="flex-1 px-6 pb-12 max-w-7xl mx-auto w-full">
 
-    <!-- LEFT: Upload -->
-    <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
-        <h2 class="text-xl font-semibold mb-4 text-emerald-300">Upload Document</h2>
+    <!-- Step-by-Step Flow -->
+    <div class="space-y-8">
+        
+        <!-- Step 1: Login with Google -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white font-bold">1</span>
+                <h2 class="text-xl font-semibold text-emerald-300">Login with Google</h2>
+            </div>
+            
+            <div id="auth-section">
+                <button 
+                    id="authorize-btn"
+                    onclick="handleAuthClick()"
+                    class="w-full md:w-auto px-8 py-3 bg-white text-slate-900 rounded-lg font-medium 
+                           hover:bg-slate-100 transition flex items-center justify-center gap-3">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    Sign in with Google
+                </button>
+                
+                <p id="auth-status" class="mt-3 text-sm text-slate-400"></p>
+            </div>
 
-        <form
-            hx-post="/upload-to-drive"
-            hx-encoding="multipart/form-data"
-            hx-target="#upload-msg"
-            hx-swap="innerHTML"
-            hx-on::after-request="
-              document.getElementById('summarize-btn').classList.remove('opacity-50','pointer-events-none')
-            "
-            class="flex flex-col gap-4">
+            <div id="user-info" class="hidden mt-4 p-4 bg-slate-950/50 rounded-lg">
+                <p class="text-emerald-400 text-sm">✓ Logged in successfully</p>
+                <button 
+                    onclick="handleSignoutClick()"
+                    class="mt-2 text-sm text-slate-400 hover:text-white">
+                    Sign out
+                </button>
+            </div>
+        </div>
 
-            <input type="file" name="files" multiple
-                   class="block w-full text-sm text-slate-300
-                          file:bg-emerald-600 file:text-white
-                          file:px-4 file:py-2 file:rounded-lg
-                          file:border-0 cursor-pointer" />
-
-            <button class="py-3 bg-gradient-to-r from-emerald-600 to-cyan-600
-                           hover:from-emerald-700 hover:to-cyan-700
-                           rounded-lg font-medium">
-                Upload to Drive
+        <!-- Step 2: Select Google Drive Folder -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6 opacity-50" id="folder-select-section">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-cyan-600 text-white font-bold">2</span>
+                <h2 class="text-xl font-semibold text-cyan-300">Select Google Drive Folder</h2>
+            </div>
+            
+            <button 
+                id="folder-picker-btn"
+                onclick="showPicker()"
+                disabled
+                class="px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600
+                       hover:from-cyan-700 hover:to-blue-700
+                       rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition">
+                📁 Choose Folder from Google Drive
             </button>
-        </form>
 
-        <div id="upload-msg" class="mt-4 text-sm"></div>
-    </div>
+            <div id="folder-info" class="mt-4 hidden">
+                <div class="p-4 bg-slate-950/50 rounded-lg">
+                    <p class="text-sm text-slate-300">
+                        <strong>Selected Folder:</strong> 
+                        <span id="folder-name" class="text-emerald-400"></span>
+                    </p>
+                    <p class="text-sm text-slate-400 mt-2" id="file-count"></p>
+                </div>
+            </div>
 
-    <!-- CENTER: Summarize -->
-    <div class="flex flex-col items-center justify-center gap-6">
-        <button id="summarize-btn"
-                hx-get="/summarize"
-                hx-target="#ai-summary"
-                hx-swap="innerHTML"
-                hx-indicator="#summary-loader"
-                class="px-10 py-5 rounded-xl text-lg font-bold
-                       bg-gradient-to-r from-emerald-600 to-cyan-600
-                       hover:from-emerald-700 hover:to-cyan-700
-                       shadow-xl transition
-                       opacity-50 pointer-events-none">
-            Summarize Now
-        </button>
-
-        <div id="summary-loader" class="htmx-indicator text-emerald-400">
-            Processing…
+            <div id="processing-status" class="mt-4 hidden">
+                <div class="flex items-center gap-3 text-cyan-400">
+                    <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Processing documents...</span>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- RIGHT: AI Summary -->
-    <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6 flex flex-col">
+        <!-- Step 3: AI Summaries Display -->
+        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-teal-600 text-white font-bold">3</span>
+                    <h2 class="text-xl font-semibold text-teal-300">AI Generated Summaries</h2>
+                </div>
+                
+                <a href="/download" id="download-btn"
+                   class="hidden px-6 py-2 rounded-lg font-semibold text-sm
+                          bg-gradient-to-r from-green-600 to-emerald-600
+                          hover:from-green-700 hover:to-emerald-700 transition">
+                    ⬇ Download CSV Report
+                </a>
+            </div>
 
-        <!-- Download button ABOVE summary -->
-        <a href="/download"
-           class="mb-4 py-3 text-center rounded-lg font-semibold
-                  bg-gradient-to-r from-green-600 to-emerald-600
-                  hover:from-green-700 hover:to-emerald-700">
-            Download CSV Summary
-        </a>
-
-        <h2 class="text-lg font-semibold mb-3 text-emerald-300">AI Summary</h2>
-
-        <div id="ai-summary"
-             class="flex-1 bg-slate-950/50 rounded-lg p-4
-                    overflow-auto text-sm text-slate-200">
-
-            <p class="text-slate-400 text-center py-12">
-                Upload a document and click <strong>Summarize Now</strong>
-            </p>
+            <div id="summaries-container"
+                 class="bg-slate-950/50 rounded-lg p-6 min-h-[300px] overflow-auto max-h-[600px]">
+                <p class="text-slate-400 text-center py-12">
+                    Login and select a Google Drive folder to begin
+                </p>
+            </div>
         </div>
+
     </div>
 
 </main>
+
+<!-- Google API Loader -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://apis.google.com/js/api.js" async defer></script>
+
+<script>
+    let tokenClient;
+    let accessToken = null;
+    let pickerInited = false;
+    let gisInited = false;
+
+    // OAuth2 Configuration (from backend)
+    const CLIENT_ID = "{{ client_id }}";
+    const API_KEY = "{{ api_key }}";
+    const SCOPES = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.metadata.readonly';
+
+    // Initialize Google Identity Services
+    function gapiLoaded() {
+        gapi.load('client:picker', initializePicker);
+    }
+
+    async function initializePicker() {
+        await gapi.client.load('https://www.googleapis.com/discovery/v1/apis/drive/v3/rest');
+        pickerInited = true;
+        maybeEnableButtons();
+    }
+
+    function gisLoaded() {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: CLIENT_ID,
+            scope: SCOPES,
+            callback: '', // defined later
+        });
+        gisInited = true;
+        maybeEnableButtons();
+    }
+
+    function maybeEnableButtons() {
+        if (pickerInited && gisInited) {
+            document.getElementById('authorize-btn').disabled = false;
+        }
+    }
+
+    // Handle Authorization
+    function handleAuthClick() {
+        tokenClient.callback = async (response) => {
+            if (response.error !== undefined) {
+                document.getElementById('auth-status').textContent = 'Authorization failed';
+                return;
+            }
+            accessToken = response.access_token;
+            
+            // Update UI
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('folder-select-section').classList.remove('opacity-50');
+            document.getElementById('folder-picker-btn').disabled = false;
+            
+            console.log('✓ Authorization successful');
+        };
+
+        if (accessToken === null) {
+            tokenClient.requestAccessToken({prompt: 'consent'});
+        } else {
+            tokenClient.requestAccessToken({prompt: ''});
+        }
+    }
+
+    function handleSignoutClick() {
+        if (accessToken) {
+            google.accounts.oauth2.revoke(accessToken, () => {
+                accessToken = null;
+                document.getElementById('auth-section').classList.remove('hidden');
+                document.getElementById('user-info').classList.add('hidden');
+                document.getElementById('folder-select-section').classList.add('opacity-50');
+                document.getElementById('folder-picker-btn').disabled = true;
+                document.getElementById('folder-info').classList.add('hidden');
+                document.getElementById('summaries-container').innerHTML = 
+                    '<p class="text-slate-400 text-center py-12">Login and select a Google Drive folder to begin</p>';
+                document.getElementById('download-btn').classList.add('hidden');
+            });
+        }
+    }
+
+    // Show Google Drive Folder Picker
+    function showPicker() {
+        const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS)
+            .setSelectFolderEnabled(true)
+            .setIncludeFolders(true)
+            .setMimeTypes('application/vnd.google-apps.folder');
+
+        const picker = new google.picker.PickerBuilder()
+            .addView(view)
+            .setOAuthToken(accessToken)
+            .setDeveloperKey(API_KEY)
+            .setCallback(pickerCallback)
+            .build();
+            
+        picker.setVisible(true);
+    }
+
+    // Handle Folder Selection
+    async function pickerCallback(data) {
+        if (data.action === google.picker.Action.PICKED) {
+            const folder = data.docs[0];
+            console.log('Selected folder:', folder);
+            
+            // Show folder info
+            document.getElementById('folder-name').textContent = folder.name;
+            document.getElementById('folder-info').classList.remove('hidden');
+            
+            // Show processing status
+            document.getElementById('processing-status').classList.remove('hidden');
+            document.getElementById('summaries-container').innerHTML = 
+                '<p class="text-cyan-400 text-center py-12">Processing documents from folder...</p>';
+            
+            // Process folder - Send access token to backend
+            try {
+                const response = await fetch('/api/select-folder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        folderId: folder.id,
+                        accessToken: accessToken  // Send the access token
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // Hide processing status
+                document.getElementById('processing-status').classList.add('hidden');
+                
+                if (result.success) {
+                    displaySummaries(result.summaries);
+                    document.getElementById('file-count').textContent = 
+                        `✓ Processed ${result.summaries.length} documents`;
+                    document.getElementById('download-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('summaries-container').innerHTML = 
+                        `<p class="text-amber-400 text-center py-12">${result.message}</p>`;
+                }
+                
+            } catch (error) {
+                document.getElementById('processing-status').classList.add('hidden');
+                document.getElementById('summaries-container').innerHTML = 
+                    `<p class="text-red-400 text-center py-12">Error: ${error.message}</p>`;
+            }
+        }
+    }
+
+    // Display Summaries in UI
+    function displaySummaries(summaries) {
+        const container = document.getElementById('summaries-container');
+        
+        if (!summaries || summaries.length === 0) {
+            container.innerHTML = '<p class="text-slate-400 text-center py-12">No summaries available</p>';
+            return;
+        }
+        
+        let html = '';
+        summaries.forEach((item, index) => {
+            const statusColor = item.status === 'success' ? 'text-emerald-400' : 'text-amber-400';
+            const fileLink = item.file_link || '#';
+            
+            // Format summary with proper line breaks for bullet points
+            const formattedSummary = item.summary.replace(/\n/g, '<br>');
+            
+            html += `
+                <div class="mb-6 pb-6 border-b border-slate-700/50 last:border-0">
+                    <div class="flex items-start gap-3">
+                        <span class="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-slate-700 text-slate-300 text-xs">
+                            ${index + 1}
+                        </span>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-3">
+                                <p class="${statusColor} font-semibold text-sm">
+                                    📄 ${item.file_name}
+                                </p>
+                                <a href="${fileLink}" 
+                                   target="_blank" 
+                                   class="text-cyan-400 hover:text-cyan-300 text-xs flex items-center gap-1"
+                                   title="Open in Google Drive">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"></path>
+                                        <path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"></path>
+                                    </svg>
+                                    Open File
+                                </a>
+                            </div>
+                            <div class="text-slate-200 leading-relaxed text-sm space-y-1">
+                                ${formattedSummary}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        container.innerHTML = html;
+    }
+
+    // Load APIs on page load
+    window.addEventListener('load', () => {
+        gapiLoaded();
+        gisLoaded();
+    });
+</script>
+
 {% endblock %}

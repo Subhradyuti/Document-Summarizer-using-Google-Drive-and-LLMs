@@ -7,10 +7,10 @@ load_dotenv()
 # =========================
 # API KEYS
 # =========================
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY is not set in .env file")
+if not GROQ_API_KEY:
+    raise ValueError("GROQ_API_KEY is not set in .env file")
 
 # =========================
 # GOOGLE DRIVE CONFIG
@@ -18,13 +18,15 @@ if not GEMINI_API_KEY:
 
 GOOGLE_SCOPES = [
     "https://www.googleapis.com/auth/drive.readonly",
-    "https://www.googleapis.com/auth/drive.file"
+    "https://www.googleapis.com/auth/drive.metadata.readonly"
 ]
 
-GOOGLE_DRIVE_FOLDER_ID = "12O4tTfb-3AI2993f0hP6AL1qJ-mxli1b"
+# OAuth2 Configuration
+GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID")
+GOOGLE_OAUTH_API_KEY = os.getenv("GOOGLE_OAUTH_API_KEY")
 
 # =========================
-# APP SETTINGS
+# LLM SETTINGS
 # =========================
-APP_NAME = "Document Summarizer via Google Drive"
-SUMMARY_SENTENCE_RANGE = "4-5"
+GROQ_MODEL = "llama-3.3-70b-versatile"  # Fast and powerful
+SUMMARY_BULLET_POINTS = "5-10"  # Number of bullet points for summary

@@ -1,24 +1,24 @@
-from fastapi import FastAPI, Request, UploadFile, File, HTTPException
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from googleapiclient.http import MediaIoBaseUpload
 from datetime import datetime
 import os
-import io
+import time
 
-from app.config import GOOGLE_DRIVE_FOLDER_ID
-from app.services.drive_service import get_drive_service, download_file
+from app.config import GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_API_KEY
+from app.services.drive_service import get_drive_service, list_folders, list_files_in_folder, download_file
 from app.services.parser_service import extract_text
 from app.services.summary_service import summarize_text
 from app.services.report_service import generate_csv
 
-app = FastAPI(title="Professional Document Summarizer")
+app = FastAPI(title="Document Summarizer using Google Drive and LLMs")
 
 # ────────────────────────────────────────────────
-# GLOBAL STORAGE (only current uploads)
+# GLOBAL STORAGE (session data)
 # ────────────────────────────────────────────────
-UPLOADED_FILES = []
+SELECTED_FOLDER_ID = None
+PROCESSED_SUMMARIES = []
 
 # Folders
 os.makedirs("output", exist_ok=True)
@@ -29,136 +29,144 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 # ────────────────────────────────────────────────
-# HOME PAGE  ✅ (THIS WAS MISSING)
+# HOME PAGE
 # ────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return templates.TemplateResponse(
-        "index.html",
-        {
-            "request": request,
-            "title": "Professional Document Summarizer",
+        request=request,
+        name="index.html",
+        context={
+            "title": "Document Summarizer using Google Drive and LLMs",
             "current_year": datetime.now().strftime("%Y"),
+            "client_id": GOOGLE_OAUTH_CLIENT_ID,
+            "api_key": GOOGLE_OAUTH_API_KEY
         }
     )
 
 # ────────────────────────────────────────────────
-# Upload to Google Drive
+# Get OAuth Configuration
 # ────────────────────────────────────────────────
-@app.post("/upload-to-drive", response_class=HTMLResponse)
-async def upload_to_drive(files: list[UploadFile] = File(...)):
-    if not files:
-        return HTMLResponse('<p class="text-red-600">No files selected.</p>')
+@app.get("/api/oauth-config")
+async def get_oauth_config():
+    """Return OAuth configuration for Google Picker"""
+    return JSONResponse({
+        "clientId": GOOGLE_OAUTH_CLIENT_ID,
+        "apiKey": GOOGLE_OAUTH_API_KEY
+    })
 
-    service = get_drive_service()
-    uploaded = []
-    errors = []
+# ────────────────────────────────────────────────
+# List Folders in Drive
+# ────────────────────────────────────────────────
+@app.get("/api/folders")
+async def get_folders(parent_id: str = 'root'):
+    """List all folders accessible to the user"""
+    try:
+        service = get_drive_service()
+        folders = list_folders(service, parent_id)
+        return JSONResponse({"folders": folders})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching folders: {str(e)}")
 
-    # clear previous uploads
-    UPLOADED_FILES.clear()
-
-    for file in files:
-        try:
-            content = await file.read()
-            if not content:
-                errors.append(f"{file.filename}: empty file")
-                continue
-
-            file_metadata = {
-                "name": file.filename,
-                "parents": [GOOGLE_DRIVE_FOLDER_ID]
-            }
-
-            media = MediaIoBaseUpload(
-                io.BytesIO(content),
-                mimetype=file.content_type or "application/octet-stream",
-                resumable=True
-            )
-
-            uploaded_file = service.files().create(
-                body=file_metadata,
-                media_body=media,
-                fields="id, name, mimeType"
-            ).execute()
-
-            UPLOADED_FILES.append({
-                "id": uploaded_file["id"],
-                "name": uploaded_file["name"],
-                "mimeType": uploaded_file.get("mimeType", file.content_type)
+# ────────────────────────────────────────────────
+# Select Folder and Process Files
+# ────────────────────────────────────────────────
+@app.post("/api/select-folder")
+async def select_folder(request: Request):
+    """
+    Receives selected folder ID and access token from frontend,
+    fetches files, processes them, and returns summaries.
+    """
+    global SELECTED_FOLDER_ID, PROCESSED_SUMMARIES
+    
+    try:
+        data = await request.json()
+        folder_id = data.get("folderId")
+        access_token = data.get("accessToken")  # Get token from frontend
+        
+        if not folder_id:
+            raise HTTPException(status_code=400, detail="No folder ID provided")
+        
+        if not access_token:
+            raise HTTPException(status_code=400, detail="No access token provided")
+        
+        SELECTED_FOLDER_ID = folder_id
+        
+        # Step 1: Get Drive service with frontend access token
+        service = get_drive_service(access_token=access_token)
+        
+        # Step 2: List files in folder
+        files = list_files_in_folder(service, folder_id)
+        
+        if not files:
+            return JSONResponse({
+                "success": False,
+                "message": "No PDF/DOCX/TXT files found in this folder"
             })
-
-            uploaded.append(file.filename)
-
-        except Exception as e:
-            errors.append(f"{file.filename}: {str(e)}")
-
-    message = ""
-    if uploaded:
-        message += f'<p class="text-green-600">Uploaded: {", ".join(uploaded)}</p>'
-    if errors:
-        message += f'<p class="text-red-600 mt-2">Failed:<br>{"<br>".join(errors)}</p>'
-
-    message += '<p class="text-slate-500 mt-3">Click "Summarize Now".</p>'
-
-    return HTMLResponse(content=message)
-
-# ────────────────────────────────────────────────
-# Summarize ONLY uploaded files  ✅ (ONE ROUTE ONLY)
-# ────────────────────────────────────────────────
-@app.get("/summarize", response_class=HTMLResponse)
-async def summarize_documents(request: Request):
-    if not UPLOADED_FILES:
-        return HTMLResponse(
-            '<p class="text-amber-600 text-center py-8">No uploaded files to summarize.</p>'
-        )
-
-    service = get_drive_service()
-    results = []
-
-    for file in UPLOADED_FILES:
-        try:
-            stream = download_file(service, file["id"], file["mimeType"])
-            stream.seek(0)
-            text = extract_text(file["name"], stream)
-
-            if not text.strip():
+        
+        # Step 3: Process each file
+        results = []
+        total_files = len(files)
+        
+        for idx, file in enumerate(files, 1):
+            try:
+                print(f"[{idx}/{total_files}] Processing: {file['name']}")
+                
+                # Create Google Drive link
+                file_link = f"https://drive.google.com/file/d/{file['id']}/view"
+                
+                # Download file
+                stream = download_file(service, file["id"], file["mimeType"])
+                stream.seek(0)
+                
+                # Extract text
+                text = extract_text(file["name"], stream)
+                
+                if not text.strip() or text.startswith("["):
+                    results.append({
+                        "file_name": file["name"],
+                        "file_link": file_link,
+                        "summary": text if text.startswith("[") else "[No readable text found]",
+                        "status": "failed"
+                    })
+                    continue
+                
+                # Generate summary with rate limiting
+                summary = summarize_text(text)
                 results.append({
                     "file_name": file["name"],
-                    "summary": "[No readable text found]"
+                    "file_link": file_link,
+                    "summary": summary,
+                    "status": "success" if not summary.startswith("[") else "failed"
                 })
-                continue
-
-            summary = summarize_text(text)
-            results.append({
-                "file_name": file["name"],
-                "summary": summary
-            })
-
-        except Exception as e:
-            results.append({
-                "file_name": file["name"],
-                "summary": f"[Error] {str(e)}"
-            })
-
-    # generate CSV
-    generate_csv(results)
-
-    # build inline HTML for HTMX
-    html = ""
-    for r in results:
-        html += f"""
-        <div class="mb-6">
-            <p class="text-emerald-400 font-semibold text-sm">
-                {r['file_name']}
-            </p>
-            <p class="mt-2 text-slate-200 leading-relaxed text-sm">
-                {r['summary']}
-            </p>
-        </div>
-        """
-
-    UPLOADED_FILES.clear()
-    return HTMLResponse(content=html)
+                
+                # Add delay between API calls to avoid rate limiting
+                # Skip delay for last file
+                if idx < total_files:
+                    time.sleep(1)  # 1 second delay between files
+                
+            except Exception as e:
+                print(f"[ERROR] Failed to process {file['name']}: {str(e)}")
+                file_link = f"https://drive.google.com/file/d/{file['id']}/view"
+                results.append({
+                    "file_name": file["name"],
+                    "file_link": file_link,
+                    "summary": f"[Error] {str(e)}",
+                    "status": "failed"
+                })
+        
+        # Step 4: Save results globally and generate CSV
+        PROCESSED_SUMMARIES = results
+        generate_csv(results)
+        
+        return JSONResponse({
+            "success": True,
+            "message": f"Processed {len(results)} files successfully",
+            "summaries": results
+        })
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing folder: {str(e)}")
 
 # ────────────────────────────────────────────────
 # Download CSV
