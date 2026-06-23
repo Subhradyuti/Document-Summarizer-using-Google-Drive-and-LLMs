@@ -6,6 +6,15 @@ Built to demonstrate seamless Google Drive API integration, OAuth2 authenticatio
 
 ---
 
+## 👨‍💻 Author
+
+**Subhradyuti**
+
+- GitHub: [@Subhradyuti](https://github.com/Subhradyuti)
+- Project Repository: [Document-Summarizer-using-Google-Drive-and-LLMs](https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs)
+
+---
+
 ## 🚀 Features
 
 ✅ **Google OAuth2 Authentication** - Secure login with Google account  
@@ -493,8 +502,8 @@ Follow these steps to clone and set up the project from GitHub:
 ### **Step 1: Clone the Repository**
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/document-summarizer-gdrive-ai.git
-cd document-summarizer-gdrive-ai
+git clone https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs.git
+cd Document-Summarizer-using-Google-Drive-and-LLMs
 ```
 
 ---
@@ -935,12 +944,30 @@ This project is provided for educational and technical evaluation purposes.
 
 ---
 
-## 👨‍💻 Author
+## 📄 License
 
-**Your Name**  
-📧 your.email@example.com  
-🔗 [GitHub](https://github.com/YOUR_USERNAME)  
-💼 [LinkedIn](https://linkedin.com/in/your-profile)
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+---
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome!
+
+Feel free to check the [issues page](https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs/issues).
+
+**How to contribute:**
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## ⭐ Show Your Support
+
+If this project helped you, please give it a ⭐ on [GitHub](https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs)!
 
 ---
 
@@ -964,20 +991,28 @@ This project is provided for educational and technical evaluation purposes.
 
 ---
 
-**Built with ❤️ using Python, FastAPI, Google Drive API, and Groq LLMs**
+---
+
+**Built with ❤️ by [Subhradyuti](https://github.com/Subhradyuti) using Python, FastAPI, Google Drive API, and Groq LLMs**
 
 ---
 
 ## 📸 Screenshots
 
 ### Main Interface
-![Document Summarizer Interface](https://via.placeholder.com/800x400?text=Add+Screenshot+Here)
+*Coming Soon - Add screenshots after deployment*
 
 ### Google Drive Folder Picker
-![Folder Selection](https://via.placeholder.com/800x400?text=Add+Screenshot+Here)
+*Coming Soon - Add screenshots after deployment*
 
 ### AI-Generated Summaries
-![Summaries Display](https://via.placeholder.com/800x400?text=Add+Screenshot+Here)
+*Coming Soon - Add screenshots after deployment*
+
+---
+
+## 🔗 Repository
+
+**GitHub:** [https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs](https://github.com/Subhradyuti/Document-Summarizer-using-Google-Drive-and-LLMs)
 
 ---
 
