@@ -4,11 +4,11 @@
 <!-- Header -->
 <header class="py-10 text-center">
     <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r
-               from-emerald-400 via-cyan-400 to-teal-400
-               bg-clip-text text-transparent">
+               from-cyan-300 via-blue-400 to-purple-400
+               bg-clip-text text-transparent drop-shadow-lg">
         Document Summarizer using Google Drive and LLMs
     </h1>
-    <p class="mt-3 text-slate-300">
+    <p class="mt-3 text-slate-200 text-lg">
         Google Drive Integration • AI-Powered Summarization • LLM Processing
     </p>
 </header>
@@ -20,10 +20,10 @@
     <div class="space-y-8">
         
         <!-- Step 1: Login with Google -->
-        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
+        <div class="bg-slate-900/80 rounded-2xl border border-blue-700/50 p-6 shadow-xl">
             <div class="flex items-center gap-3 mb-4">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white font-bold">1</span>
-                <h2 class="text-xl font-semibold text-emerald-300">Login with Google</h2>
+                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white font-bold shadow-lg">1</span>
+                <h2 class="text-xl font-semibold text-blue-400">Login with Google</h2>
             </div>
             
             <div id="auth-section">
@@ -44,45 +44,46 @@
                 <p id="auth-status" class="mt-3 text-sm text-slate-400"></p>
             </div>
 
-            <div id="user-info" class="hidden mt-4 p-4 bg-slate-950/50 rounded-lg">
-                <p class="text-emerald-400 text-sm">✓ Logged in successfully</p>
+            <div id="user-info" class="hidden mt-4 p-4 bg-blue-950/70 rounded-lg border border-blue-700/50">
+                <p class="text-cyan-300 text-sm font-semibold">✓ Logged in successfully</p>
                 <button 
                     onclick="handleSignoutClick()"
-                    class="mt-2 text-sm text-slate-400 hover:text-white">
+                    class="mt-2 text-sm text-slate-300 hover:text-white transition">
                     Sign out
                 </button>
             </div>
         </div>
 
         <!-- Step 2: Select Google Drive Folder -->
-        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6 opacity-50" id="folder-select-section">
+        <div class="bg-slate-900/80 rounded-2xl border border-purple-700/50 p-6 shadow-xl opacity-50" id="folder-select-section">
             <div class="flex items-center gap-3 mb-4">
-                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-cyan-600 text-white font-bold">2</span>
-                <h2 class="text-xl font-semibold text-cyan-300">Select Google Drive Folder</h2>
+                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 text-white font-bold shadow-lg">2</span>
+                <h2 class="text-xl font-semibold text-purple-400">Select Google Drive Folder</h2>
             </div>
             
             <button 
                 id="folder-picker-btn"
                 onclick="showPicker()"
                 disabled
-                class="px-8 py-3 bg-gradient-to-r from-cyan-600 to-blue-600
-                       hover:from-cyan-700 hover:to-blue-700
-                       rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="px-8 py-3 bg-gradient-to-r from-purple-500 to-indigo-600
+                       hover:from-purple-600 hover:to-indigo-700
+                       rounded-lg font-semibold shadow-lg
+                       disabled:opacity-50 disabled:cursor-not-allowed transition-all">
                 📁 Choose Folder from Google Drive
             </button>
 
             <div id="folder-info" class="mt-4 hidden">
-                <div class="p-4 bg-slate-950/50 rounded-lg">
-                    <p class="text-sm text-slate-300">
+                <div class="p-4 bg-purple-950/70 rounded-lg border border-purple-700/50">
+                    <p class="text-sm text-slate-200">
                         <strong>Selected Folder:</strong> 
-                        <span id="folder-name" class="text-emerald-400"></span>
+                        <span id="folder-name" class="text-purple-300 font-semibold"></span>
                     </p>
-                    <p class="text-sm text-slate-400 mt-2" id="file-count"></p>
+                    <p class="text-sm text-slate-300 mt-2" id="file-count"></p>
                 </div>
             </div>
 
             <div id="processing-status" class="mt-4 hidden">
-                <div class="flex items-center gap-3 text-cyan-400">
+                <div class="flex items-center gap-3 text-purple-300 font-semibold">
                     <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -93,23 +94,24 @@
         </div>
 
         <!-- Step 3: AI Summaries Display -->
-        <div class="bg-slate-900/60 rounded-2xl border border-slate-700/50 p-6">
+        <div class="bg-slate-900/80 rounded-2xl border border-indigo-700/50 p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-teal-600 text-white font-bold">3</span>
-                    <h2 class="text-xl font-semibold text-teal-300">AI Generated Summaries</h2>
+                    <span class="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-bold shadow-lg">3</span>
+                    <h2 class="text-xl font-semibold text-indigo-400">AI Generated Summaries</h2>
                 </div>
                 
                 <a href="/download" id="download-btn"
                    class="hidden px-6 py-2 rounded-lg font-semibold text-sm
-                          bg-gradient-to-r from-green-600 to-emerald-600
-                          hover:from-green-700 hover:to-emerald-700 transition">
+                          bg-gradient-to-r from-cyan-500 to-blue-600
+                          hover:from-cyan-600 hover:to-blue-700 
+                          transition-all shadow-lg">
                     ⬇ Download CSV Report
                 </a>
             </div>
 
             <div id="summaries-container"
-                 class="bg-slate-950/50 rounded-lg p-6 min-h-[300px] overflow-auto max-h-[600px]">
+                 class="bg-slate-950/70 rounded-lg p-6 min-h-[300px] overflow-auto max-h-[600px] border border-slate-700/50">
                 <p class="text-slate-400 text-center py-12">
                     Login and select a Google Drive folder to begin
                 </p>
@@ -197,7 +199,7 @@
                 document.getElementById('folder-picker-btn').disabled = true;
                 document.getElementById('folder-info').classList.add('hidden');
                 document.getElementById('summaries-container').innerHTML = 
-                    '<p class="text-slate-400 text-center py-12">Login and select a Google Drive folder to begin</p>';
+                    '<p class="text-purple-300 text-center py-12 font-semibold">Processing documents from folder...</p>';
                 document.getElementById('download-btn').classList.add('hidden');
             });
         }
@@ -282,26 +284,26 @@
         
         let html = '';
         summaries.forEach((item, index) => {
-            const statusColor = item.status === 'success' ? 'text-emerald-400' : 'text-amber-400';
+            const statusColor = item.status === 'success' ? 'text-cyan-300' : 'text-amber-400';
             const fileLink = item.file_link || '#';
             
             // Format summary with proper line breaks for bullet points
             const formattedSummary = item.summary.replace(/\n/g, '<br>');
             
             html += `
-                <div class="mb-6 pb-6 border-b border-slate-700/50 last:border-0">
+                <div class="mb-6 pb-6 border-b border-slate-700/50 last:border-0 hover:bg-slate-800/30 p-4 rounded-lg transition">
                     <div class="flex items-start gap-3">
-                        <span class="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-slate-700 text-slate-300 text-xs">
+                        <span class="flex-shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs font-bold shadow-md">
                             ${index + 1}
                         </span>
                         <div class="flex-1">
-                            <div class="flex items-center gap-2 mb-3">
-                                <p class="${statusColor} font-semibold text-sm">
+                            <div class="flex items-center gap-3 mb-3">
+                                <p class="${statusColor} font-bold text-base">
                                     📄 ${item.file_name}
                                 </p>
                                 <a href="${fileLink}" 
                                    target="_blank" 
-                                   class="text-cyan-400 hover:text-cyan-300 text-xs flex items-center gap-1"
+                                   class="text-purple-300 hover:text-purple-200 text-xs flex items-center gap-1 font-semibold transition"
                                    title="Open in Google Drive">
                                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"></path>
@@ -310,7 +312,7 @@
                                     Open File
                                 </a>
                             </div>
-                            <div class="text-slate-200 leading-relaxed text-sm space-y-1">
+                            <div class="text-slate-100 leading-relaxed text-sm space-y-1">
                                 ${formattedSummary}
                             </div>
                         </div>
